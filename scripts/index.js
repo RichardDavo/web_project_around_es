@@ -39,6 +39,7 @@ const nameInput = editPopup.querySelector(".popup__input_type_name");
 const descriptionInput = editPopup.querySelector(
   ".popup__input_type_description",
 );
+const formElement = editPopup.querySelector("#edit-profile-form");
 
 function openModal(modal) {
   modal.classList.add("popup_is-opened");
@@ -65,3 +66,18 @@ editButton.addEventListener("click", function () {
 closeButton.addEventListener("click", function () {
   closeModal(editPopup);
 });
+function handleProfileFormSubmit(evt) {
+  evt.preventDefault();
+
+  const nameInput = formElement.querySelector(".popup__input_type_name");
+  const jobInput = formElement.querySelector(".popup__input_type_description");
+
+  const name = nameInput.value;
+  const job = jobInput.value;
+
+  profileTitle.textContent = name;
+  profileDescription.textContent = job;
+
+  closeModal(editPopup);
+}
+formElement.addEventListener("submit", handleProfileFormSubmit);
