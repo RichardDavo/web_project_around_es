@@ -1,3 +1,4 @@
+import { setEventListeners, resetValidation } from "./validate.js";
 const initialCards = [
   {
     name: "Valle de Yosemite",
@@ -50,10 +51,22 @@ const imagePopupCloseButton = imagePopup.querySelector(".popup__close");
 
 function openModal(modal) {
   modal.classList.add("popup_is-opened");
+  document.addEventListener("keydown", handleEscClose);
 }
 
 function closeModal(modal) {
   modal.classList.remove("popup_is-opened");
+  document.removeEventListener("keydown", handleEscClose);
+}
+
+function closeModalWithReset(modal) {
+  closeModal(modal);
+
+  const formElement = modal.querySelector(".popup__form");
+
+  if (formElement) {
+    resetValidation(formElement, "popup__button_disabled");
+  }
 }
 
 function fillProfileForm() {
@@ -63,6 +76,9 @@ function fillProfileForm() {
 
 function handleOpenEditModal() {
   fillProfileForm();
+
+  resetValidation(formElement, "popup__button_disabled");
+
   openModal(editPopup);
 }
 
@@ -71,8 +87,9 @@ editButton.addEventListener("click", function () {
 });
 
 closeButton.addEventListener("click", function () {
-  closeModal(editPopup);
+  closeModalWithReset(editPopup);
 });
+
 function handleProfileFormSubmit(evt) {
   evt.preventDefault();
 
@@ -85,8 +102,9 @@ function handleProfileFormSubmit(evt) {
   profileTitle.textContent = name;
   profileDescription.textContent = job;
 
-  closeModal(editPopup);
+  closeModalWithReset(editPopup);
 }
+
 function handleCardFormSubmit(evt) {
   evt.preventDefault();
 
@@ -101,12 +119,15 @@ function handleCardFormSubmit(evt) {
 
   renderCard(name, link, cardList);
 
-  closeModal(newCardPopup);
+  closeModalWithReset(newCardPopup);
 
   newCardForm.reset();
 }
-newCardForm.addEventListener("submit", handleCardFormSubmit);
-formElement.addEventListener("submit", handleProfileFormSubmit);
+
+editPopup.addEventListener("click", handleOverlayClick);
+newCardPopup.addEventListener("click", handleOverlayClick);
+imagePopup.addEventListener("click", handleOverlayClick);
+
 function getCardElement(
   name = "Sin título",
   link = "./images/placeholder.jpg",
@@ -133,8 +154,9 @@ function getCardElement(
   return cardElement;
 }
 imagePopupCloseButton.addEventListener("click", function () {
-  closeModal(imagePopup);
+  closeModalWithReset(imagePopup);
 });
+
 function handleImageClick(evt) {
   popupImage.src = evt.target.src;
   popupImage.alt = evt.target.alt;
@@ -142,13 +164,16 @@ function handleImageClick(evt) {
 
   openModal(imagePopup);
 }
+
 function handleDeleteButtonClick(evt) {
   const cardElement = evt.target.closest(".card");
   cardElement.remove();
 }
+
 function handleLikeButtonClick(evt) {
   evt.target.classList.toggle("card__like-button_is-active");
 }
+
 function renderCard(name, link, container) {
   const cardElement = getCardElement(name, link);
   container.prepend(cardElement);
@@ -157,9 +182,34 @@ initialCards.forEach(function (card) {
   renderCard(card.name, card.link, cardList);
 });
 addButton.addEventListener("click", function () {
+  resetValidation(newCardForm, "popup__button_disabled");
+
   openModal(newCardPopup);
 });
-
 newCardCloseButton.addEventListener("click", function () {
-  closeModal(newCardPopup);
+  closeModalWithReset(newCardPopup);
 });
+
+function handleOverlayClick(evt) {
+  if (evt.target === evt.currentTarget) {
+    closeModalWithReset(evt.currentTarget);
+  }
+}
+
+function handleEscClose(evt) {
+  if (evt.key === "Escape") {
+    const openedPopup = document.querySelector(".popup_is-opened");
+
+    if (openedPopup) {
+      closeModalWithReset(openedPopup);
+    }
+  }
+}
+
+setEventListeners(
+  formElement,
+  handleProfileFormSubmit,
+  "popup__button_disabled",
+);
+
+setEventListeners(newCardForm, handleCardFormSubmit, "popup__button_disabled");
